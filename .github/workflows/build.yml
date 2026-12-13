@@ -44,7 +44,6 @@ jobs:
             "$ANDROID_HOME/tools/bin/sdkmanager"
           ln -sf "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" \
             "$ANDROID_HOME/tools/bin/avdmanager"
-          echo "Checking SDK:"
           ls -l "$ANDROID_HOME/tools/bin/sdkmanager"
           ls -l "$ANDROID_HOME/build-tools/35.0.0/aidl"
 
@@ -61,18 +60,18 @@ jobs:
 
       - name: Build APK
         run: |
-  set +e
-  buildozer -v android debug > build.log 2>&1
-  status=$?
+          set +e
+          buildozer -v android debug > build.log 2>&1
+          status=$?
 
-  if [ "$status" -ne 0 ]; then
-    echo "===== ОШИБКА СБОРКИ ====="
-    grep -nEi -B 8 -A 12 'error:|fatal error:|Exception|Traceback|Command failed' build.log | tail -n 180 || tail -n 120 build.log
-    exit "$status"
-  fi
+          if [ "$status" -ne 0 ]; then
+            echo "===== BUILD ERROR ====="
+            grep -nEi -B 8 -A 12 'error:|fatal error:|Exception|Traceback|Command failed' build.log | tail -n 180 || tail -n 120 build.log
+            exit "$status"
+          fi
 
-  echo "===== СБОРКА УСПЕШНА ====="
-  tail -n 40 build.log
+          echo "===== BUILD SUCCESS ====="
+          tail -n 40 build.log
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
