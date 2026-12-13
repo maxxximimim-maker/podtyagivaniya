@@ -1,0 +1,310 @@
+
+import json
+import os
+from datetime import datetime
+
+from kivy.app import App
+from kivy.clock import Clock
+from kivy.core.window import Window
+from kivy.metrics import dp
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.gridlayout import GridLayout
+from kivy.uix.label import Label
+from kivy.uix.button import Button
+from kivy.uix.textinput import TextInput
+from kivy.uix.scrollview import ScrollView
+
+
+GOALS = list(range(30, 151, 10))
+
+LEAGUES = [
+    ("Бронза", 30, 50, 4),
+    ("Серебро", 60, 80, 5),
+    ("Золото", 90, 110, 6),
+    ("Платина", 120, 140, 7),
+    ("Алмаз", 150, 150, 7),
+]
+
+
+class PullUpApp(App):
+    def build(self):
+        Window.clearcolor = (0.055, 0.065, 0.08, 1)
+        self.file = os.path.join(self.user_data_dir, "data.json")
+        self.data = self.load_data()
+        self.page = "home"
+        self.sets = []
+        self.total = 0
+        self.timer_event = None
+        self.seconds = 105
+
+        self.root = BoxLayout(
+            orientation="vertical",
+            padding=dp(16),
+            spacing=dp(10)
+        )
+        self.show_home()
+        return self.root
+
+    def load_data(self):
+        if os.path.exists(self.file):
+            try:
+                with open(self.file, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception:
+                pass
+
+        return {
+            "level": 0,
+            "total": 0,
+            "workouts": [],
+            "rewards": []
+        }
+
+    def save(self):
+        os.makedirs(self.user_data_dir, exist_ok=True)
+        with open(self.file, "w", encoding="utf-8") as f:
+            json.dump(self.data, f, ensure_ascii=False, indent=2)
+
+    def clear(self):
+        self.root.clear_widgets()
+
+    def label(self, text, size=20, color=(1, 1, 1, 1)):
+        return Label(
+            text=text,
+            font_size=sp(size),
+            color=color,
+            size_hint_y=None,
+            height=dp(size * 2),
+            halign="center",
+            valign="middle"
+        )
+
+    def button(self, text, callback, color=(0.15, 0.45, 0.32, 1)):
+        b = Button(
+            text=text,
+            font_size=sp(17),
+            size_hint_y=None,
+            height=dp(52),
+            background_normal="",
+            background_color=color
+        )
+        b.bind(on_release=lambda *_: callback())
+        return b
+
+    def show_home(self):
+        self.clear()
+        self.page = "home"
+
+        self.root.add_widget(self.label("ПОДТЯГИВАНИЯ", 27))
+        self.root.add_widget(self.label("Твой путь к силе", 15, (0.6, 0.7, 0.7, 1)))
+
+        level = self.data["level"]
+        goal = GOALS[min(level, len(GOALS) - 1)]
+        league = self.get_league(goal)
+
+        self.root.add_widget(self.label(f"Лига: {league}", 22, (1, 0.75, 0.25, 1)))
+        self.root.add_widget(self.label(f"Текущая цель: {goal} повторений", 20))
+        self.root.add_widget(self.label(f"Всего подтягиваний: {self.data['total']}", 18))
+        self.root.add_widget(self.label(f"Тренировок: {len(self.data['workouts'])}", 17))
+
+        self.root.add_widget(self.button("НАЧАТЬ ТРЕНИРОВКУ", self.training))
+        self.root.add_widget(self.button("ИСТОРИЯ", self.history, (0.18, 0.25, 0.38, 1)))
+        self.root.add_widget(self.button("НАГРАДЫ", self.rewards, (0.45, 0.32, 0.12, 1)))
+        self.root.add_widget(self.button("ДОСТИЖЕНИЯ", self.achievements, (0.3, 0.25, 0.42, 1)))
+
+    def get_league(self, goal):
+        for name, low, high, limit in LEAGUES:
+            if low <= goal <= high:
+                return name
+        return "Алмаз"
+
+    def get_limit(self, goal):
+        for name, low, high, limit in LEAGUES:
+            if low <= goal <= high:
+                return limit
+        return 7
+
+    def training(self):
+        self.clear()
+        self.page = "training"
+        self.sets = []
+
+        level = self.data["level"]
+        self.goal = GOALS[min(level, len(GOALS) - 1)]
+
+        self.root.add_widget(self.label("ТРЕНИРОВКА", 25))
+        self.root.add_widget(self.label(f"Цель: {self.goal} повторений", 22))
+        self.progress = self.label("Выполнено: 0", 20)
+        self.root.add_widget(self.progress)
+
+        self.input = TextInput(
+            hint_text="Количество повторений",
+            input_filter="int",
+            multiline=False,
+            font_size=22,
+            size_hint_y=None,
+            height=dp(55),
+            halign="center"
+        )
+        self.root.add_widget(self.input)
+
+        self.root.add_widget(self.button("ДОБАВИТЬ ПОДХОД", self.add_set))
+        self.timer_label = self.label("", 25, (1, 0.75, 0.25, 1))
+        self.root.add_widget(self.timer_label)
+
+        self.root.add_widget(self.button("ЗАВЕРШИТЬ ТРЕНИРОВКУ", self.finish, (0.5, 0.2, 0.2, 1)))
+        self.root.add_widget(self.button("НАЗАД", self.show_home, (0.2, 0.25, 0.35, 1)))
+
+    def add_set(self):
+        value = self.input.text.strip()
+        if not value:
+            return
+
+        reps = int(value)
+        if reps <= 0:
+            return
+
+        self.sets.append(reps)
+        self.input.text = ""
+
+        total = sum(self.sets)
+        self.progress.text = (
+            f"Выполнено: {total}/{self.goal}\n"
+            f"Подходов: {len(self.sets)}"
+        )
+
+        if total >= self.goal:
+            self.timer_label.text = "ЦЕЛЬ ВЫПОЛНЕНА!"
+            return
+
+        self.seconds = 105
+        if self.timer_event:
+            self.timer_event.cancel()
+        self.timer_event = Clock.schedule_interval(self.tick, 1)
+        self.tick(0)
+
+    def tick(self, dt):
+        self.timer_label.text = (
+            f"Отдых: {self.seconds // 60:02d}:"
+            f"{self.seconds % 60:02d}"
+        )
+        self.seconds -= 1
+
+        if self.seconds < 0:
+            self.timer_label.text = "Время отдыха закончилось!"
+            self.timer_event.cancel()
+            self.timer_event = None
+            return False
+
+    def finish(self):
+        if not self.sets:
+            self.show_home()
+            return
+
+        if self.timer_event:
+            self.timer_event.cancel()
+            self.timer_event = None
+
+        total = sum(self.sets)
+        count = len(self.sets)
+
+        self.data["total"] += total
+
+        self.data["workouts"].append({
+            "date": datetime.now().strftime("%d.%m.%Y %H:%M"),
+            "sets": self.sets[:],
+            "total": total
+        })
+
+        limit = self.get_limit(self.goal)
+
+        if total >= self.goal and count <= limit:
+            if self.data["level"] < len(GOALS) - 1:
+                self.data["level"] += 1
+                message = "НОВЫЙ УРОВЕНЬ!"
+            else:
+                message = "МАКСИМАЛЬНЫЙ УРОВЕНЬ!"
+        else:
+            message = "Тренировка завершена!"
+
+        self.save()
+        self.clear()
+        self.root.add_widget(self.label(message, 25, (1, 0.75, 0.25, 1)))
+        self.root.add_widget(self.label(f"Объём: {total}", 22))
+        self.root.add_widget(self.label(f"Подходов: {count}", 20))
+        self.root.add_widget(self.button("НА ГЛАВНУЮ", self.show_home))
+
+    def history(self):
+        self.clear()
+        self.root.add_widget(self.label("ИСТОРИЯ", 25))
+
+        scroll = ScrollView()
+        content = GridLayout(cols=1, spacing=dp(8), size_hint_y=None)
+        content.bind(minimum_height=content.setter("height"))
+
+        for workout in reversed(self.data["workouts"]):
+            text = (
+                f"{workout['date']}\n"
+                f"Объём: {workout['total']} | "
+                f"Подходы: {workout['sets']}"
+            )
+            content.add_widget(self.label(text, 16))
+
+        scroll.add_widget(content)
+        self.root.add_widget(scroll)
+        self.root.add_widget(self.button("НАЗАД", self.show_home))
+
+    def rewards(self):
+        self.clear()
+        self.root.add_widget(self.label("МОИ НАГРАДЫ", 25))
+
+        field = TextInput(
+            hint_text="Например: купить новую экипировку",
+            multiline=False,
+            size_hint_y=None,
+            height=dp(50),
+            font_size=18
+        )
+        self.root.add_widget(field)
+
+        def add_reward():
+            if field.text.strip():
+                self.data["rewards"].append({
+                    "name": field.text.strip(),
+                    "done": False
+                })
+                self.save()
+                self.rewards()
+
+        self.root.add_widget(self.button("ДОБАВИТЬ НАГРАДУ", add_reward))
+
+        for reward in self.data["rewards"]:
+            status = "✓ " if reward["done"] else ""
+            self.root.add_widget(
+                self.label(status + reward["name"], 17)
+            )
+
+        self.root.add_widget(self.button("НАЗАД", self.show_home))
+
+    def achievements(self):
+        self.clear()
+        self.root.add_widget(self.label("ДОСТИЖЕНИЯ", 25))
+
+        total = self.data["total"]
+        milestones = [100, 500, 1000, 5000, 10000, 25000, 50000]
+
+        for mark in milestones:
+            status = "✓" if total >= mark else "🔒"
+            self.root.add_widget(
+                self.label(f"{status} {mark} подтягиваний", 18)
+            )
+
+        self.root.add_widget(self.button("НАЗАД", self.show_home))
+
+
+def sp(value):
+    return value
+
+
+if __name__ == "__main__":
+    PullUpApp().run()
