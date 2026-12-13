@@ -12,8 +12,8 @@ jobs:
     runs-on: ubuntu-22.04
 
     env:
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
       ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
       - name: Checkout
@@ -28,22 +28,25 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.10"
-
       - name: Install Android packages
         run: |
           sdkmanager --install \
+            "cmdline-tools;latest" \
             "platform-tools" \
             "platforms;android-35" \
-            "build-tools;35.0.0"
+            "build-tools;35.0.0" \
+            "ndk;25.2.9519653"
 
-      - name: Check AIDL
+      - name: Fix SDK paths
         run: |
-          find "$ANDROID_SDK_ROOT" -name aidl -type f
-          ls "$ANDROID_SDK_ROOT/build-tools/35.0.0/aidl"
+          mkdir -p "$ANDROID_HOME/tools/bin"
+          ln -sf "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "$ANDROID_HOME/tools/bin/sdkmanager"
+          ln -sf "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" \
+            "$ANDROID_HOME/tools/bin/avdmanager"
+          echo "Checking SDK:"
+          ls -l "$ANDROID_HOME/tools/bin/sdkmanager"
+          ls -l "$ANDROID_HOME/build-tools/35.0.0/aidl"
 
       - name: Install dependencies
         run: |
@@ -65,3 +68,4 @@ jobs:
           name: podtyagivaniya-apk
           path: bin/*.apk
           if-no-files-found: error
+          
