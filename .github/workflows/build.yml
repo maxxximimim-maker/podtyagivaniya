@@ -60,7 +60,19 @@ jobs:
           python -m pip install buildozer Cython==0.29.36 virtualenv
 
       - name: Build APK
-        run: buildozer -v android debug
+        run: |
+  set +e
+  buildozer -v android debug > build.log 2>&1
+  status=$?
+
+  if [ "$status" -ne 0 ]; then
+    echo "===== ОШИБКА СБОРКИ ====="
+    grep -nEi -B 8 -A 12 'error:|fatal error:|Exception|Traceback|Command failed' build.log | tail -n 180 || tail -n 120 build.log
+    exit "$status"
+  fi
+
+  echo "===== СБОРКА УСПЕШНА ====="
+  tail -n 40 build.log
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
