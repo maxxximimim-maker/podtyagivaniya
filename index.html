@@ -5,44 +5,54 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101510">
-<title>Подтягивания — Pull Up Club</title>
+<title>Pull Up Club</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101510;color:#f5f7f5;font:15px Arial,sans-serif}
-header{padding:22px 18px;background:linear-gradient(140deg,#293b2d,#101510)}
+html{min-height:100%;overflow-x:hidden}
+body{margin:0;min-height:100vh;background:#101510;color:#f5f7f5;font:16px Arial,sans-serif;overflow-x:hidden}
+header{padding:22px 18px 18px;background:linear-gradient(140deg,#293b2d,#101510)}
 h1{font-size:25px;margin:0}
-h2{font-size:20px;margin:5px 0 14px}
-p{color:#a0ada2;line-height:1.45}
-main{max-width:650px;margin:auto;padding:14px 14px 100px}
-.card{background:#1b231d;border:1px solid #354137;border-radius:17px;padding:16px;margin-bottom:13px}
+h2{font-size:20px;margin:0 0 14px}
+p{color:#a0ada2;line-height:1.5;margin:10px 0}
+main{width:100%;max-width:650px;margin:0 auto;padding:16px 14px 125px}
+.page{display:none;width:100%}
+.page.active{display:block}
+.card{width:100%;min-width:0;background:#1b231d;border:1px solid #354137;border-radius:17px;padding:18px;margin:0 0 16px;overflow:hidden}
 .hero{background:linear-gradient(140deg,#293d2d,#172019)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#273229;padding:13px;border-radius:13px}
-.stat b{font-size:25px;display:block}
-.big{font-size:43px;font-weight:bold;color:#63e77c;margin:8px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat{min-width:0;background:#273229;padding:15px;border-radius:13px;overflow-wrap:anywhere}
+.stat b{font-size:25px;display:block;margin-bottom:5px}
+.big{font-size:clamp(36px,10vw,46px);font-weight:bold;color:#63e77c;margin:12px 0}
 .gold{color:#f3c62e}
-small,.muted{color:#a0ada2}
-button{border:0;border-radius:12px;padding:13px 15px;background:#63e77c;color:#102015;font-weight:bold;font-size:14px}
+small,.muted{color:#a0ada2;line-height:1.5}
+button{border:0;border-radius:12px;padding:14px 16px;background:#63e77c;color:#102015;font-weight:bold;font-size:14px;min-height:46px;cursor:pointer}
 button:disabled{opacity:.4}
 .secondary{background:#273229;color:white;border:1px solid #354137}
 .danger{background:#713b37;color:white}
 .full{width:100%}
-input,select{width:100%;padding:14px;border-radius:11px;border:1px solid #354137;background:#101612;color:white;font-size:18px;margin:8px 0}
+input,select{width:100%;min-width:0;padding:14px;border-radius:11px;border:1px solid #354137;background:#101612;color:white;font-size:18px;margin:8px 0}
 label{display:block;color:#a0ada2;margin-top:12px}
-.progress{height:9px;background:#3a453c;border-radius:20px;overflow:hidden;margin:9px 0}
-.progress span{display:block;height:100%;background:#63e77c}
-nav{position:fixed;bottom:0;left:0;right:0;background:#171e19;border-top:1px solid #354137;display:flex;justify-content:space-around;padding:9px 2px 20px}
-nav button{background:none;color:#a0ada2;padding:8px 2px;font-size:11px;flex:1}
-nav button.active{color:#63e77c}
-.page{display:none}
-.page.active{display:block}
-.item{padding:12px 0;border-bottom:1px solid #354137}
+.progress{height:9px;background:#3a453c;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress span{display:block;height:100%;background:#63e77c;transition:width .25s ease}
+nav{position:fixed;z-index:100;bottom:0;left:0;right:0;min-height:76px;background:#171e19;border-top:1px solid #354137;display:flex;justify-content:space-around;align-items:stretch;padding:7px 3px max(10px,env(safe-area-inset-bottom))}
+nav button{flex:1;min-width:0;min-height:58px;padding:5px 1px;border-radius:10px;background:none;color:#a0ada2;font-size:12px;line-height:1.5;font-weight:normal;white-space:nowrap}
+nav button.active{color:#63e77c;background:#273229}
+.item{padding:14px 0;border-bottom:1px solid #354137;overflow-wrap:anywhere}
 .timer{text-align:center;font-size:48px;color:#63e77c;font-weight:bold;font-variant-numeric:tabular-nums}
 .actions{display:flex;gap:8px}
-.actions button{flex:1}
-.pill{background:#273229;padding:6px 10px;border-radius:20px;font-size:12px;color:#a0ada2}
-@media(max-width:380px){nav button{font-size:10px}}
+.actions button{flex:1;min-width:0}
+.pill{background:#273229;padding:6px 10px;border-radius:20px;font-size:12px;color:#a0ada2;white-space:nowrap}
+#milestones .item{display:block;min-height:48px;padding:15px 4px;line-height:1.5}
+#volume .card + .card{margin-top:16px}
+@media(max-width:380px){
+main{padding-left:11px;padding-right:11px}
+.card{padding:15px}
+nav button{font-size:11px}
+.stat{padding:12px}
+.stat b{font-size:22px}
+}
 </style>
 </head>
 <body>
@@ -50,7 +60,7 @@ nav button.active{color:#63e77c}
 <header>
 <div class="row">
 <div>
-<h1>ПОДТЯГИВАНИЯ</h1>
+<h1>PULL UP CLUB</h1>
 <p>Твой путь к сильной версии себя</p>
 </div>
 <span class="gold">★</span>
@@ -58,7 +68,6 @@ nav button.active{color:#63e77c}
 </header>
 
 <main>
-
 <section id="home" class="page active">
 <div class="card hero">
 <div class="row">
@@ -90,26 +99,19 @@ nav button.active{color:#63e77c}
 <div class="card">
 <h2>Тренировка</h2>
 <p id="target">Цель: 30 повторений</p>
-
 <label>Повторения в подходе</label>
 <input id="reps" type="number" min="1" max="200" inputmode="numeric" placeholder="Например, 8">
-
 <button class="full" id="addButton" onclick="addSet()">＋ ДОБАВИТЬ ПОДХОД</button>
-
 <div class="row">
 <p>Выполнено</p>
 <b id="done">0 / 30</b>
 </div>
-
 <div class="progress"><span id="bar"></span></div>
-
 <div class="grid">
 <div class="stat"><b id="setCount">0</b><small>Подходов</small></div>
 <div class="stat"><b id="left">30</b><small>Осталось</small></div>
 </div>
-
 <div id="setlist" class="item muted">Подходы пока не добавлены</div>
-
 <div id="rest" style="display:none;text-align:center;margin-top:15px">
 <hr>
 <p>ОТДЫХ</p>
@@ -119,7 +121,6 @@ nav button.active{color:#63e77c}
 <button class="secondary" onclick="skipTimer()">Пропустить</button>
 </div>
 </div>
-
 <div class="actions" style="margin-top:15px">
 <button class="secondary" onclick="finishWorkout(false)">Завершить</button>
 <button class="danger" onclick="finishWorkout(true)">Отменить</button>
@@ -130,7 +131,7 @@ nav button.active{color:#63e77c}
 <section id="leagues" class="page">
 <div class="card">
 <h2>Лиги и уровни</h2>
-<p>Для перехода на следующий уровень выполни цель за установленное число подходов или меньше.</p>
+<p>Выполни цель за установленное число подходов или меньше, чтобы перейти дальше.</p>
 <div id="leagueList"></div>
 </div>
 </section>
@@ -141,19 +142,16 @@ nav button.active{color:#63e77c}
 <div class="big" id="grandTotal">0</div>
 <p>Твой общий результат</p>
 </div>
-
 <div class="grid">
 <div class="stat"><b id="monthTotal">0</b><small>За этот месяц</small></div>
 <div class="stat"><b id="yearTotal">0</b><small>За этот год</small></div>
 <div class="stat"><b id="volumeRecord">0</b><small>Рекорд за тренировку</small></div>
 <div class="stat"><b id="sessions">0</b><small>Всего тренировок</small></div>
 </div>
-
 <div class="card">
 <h2>Большие цели</h2>
 <div id="milestones"></div>
 </div>
-
 <div class="card">
 <h2>Сравнение подходов</h2>
 <select id="chartTarget" onchange="drawChart()"></select>
@@ -168,7 +166,6 @@ nav button.active{color:#63e77c}
 <button class="full" onclick="addReward()">＋ Добавить награду</button>
 <div id="rewardList"></div>
 </div>
-
 <div class="card">
 <h2>Достижения</h2>
 <div id="achievements"></div>
@@ -180,7 +177,6 @@ nav button.active{color:#63e77c}
 <h2>Архив тренировок</h2>
 <div id="history">Тренировок пока нет.</div>
 </div>
-
 <div class="card">
 <h2>Резервная копия</h2>
 <button class="full" onclick="exportBackup()">Скачать резервную копию</button>
@@ -189,7 +185,6 @@ nav button.active{color:#63e77c}
 <button class="full secondary" onclick="importBackup()">Восстановить данные</button>
 </div>
 </section>
-
 </main>
 
 <nav>
@@ -203,7 +198,6 @@ nav button.active{color:#63e77c}
 
 <script>
 const goals=[30,40,50,60,70,80,90,100,110,120,130,140,150];
-
 const leagues=[
 {name:"Бронза",icon:"🥉",limit:4,from:30,to:50},
 {name:"Серебро",icon:"🥈",limit:5,from:60,to:80},
@@ -211,7 +205,6 @@ const leagues=[
 {name:"Платина",icon:"💠",limit:7,from:120,to:140},
 {name:"Алмаз",icon:"💎",limit:7,from:150,to:150}
 ];
-
 const STORAGE_KEY="pullupData";
 
 function loadData(){
@@ -251,6 +244,7 @@ else document.querySelectorAll("nav button").forEach(b=>{
 if((b.getAttribute("onclick")||"").includes("'"+id+"'"))b.classList.add("active");
 });
 render();
+window.scrollTo({top:0,behavior:"instant"});
 }
 
 function totalCurrent(){
@@ -261,7 +255,6 @@ function addSet(){
 const input=document.getElementById("reps");
 const n=Number(input.value);
 const target=goals[data.level];
-
 if(!Number.isInteger(n)||n<1||n>200){
 alert("Введи целое число от 1 до 200.");
 return;
@@ -270,11 +263,9 @@ if(totalCurrent()>=target){
 alert("Цель уже выполнена.");
 return;
 }
-
 currentSets.push(n);
 input.value="";
 updateTraining();
-
 if(totalCurrent()>=target){
 stopTimer();
 document.getElementById("rest").style.display="none";
@@ -287,16 +278,13 @@ startTimer();
 function updateTraining(){
 const sum=totalCurrent();
 const target=goals[data.level];
-
 document.getElementById("done").textContent=sum+" / "+target;
 document.getElementById("bar").style.width=Math.min(100,sum/target*100)+"%";
 document.getElementById("setCount").textContent=currentSets.length;
 document.getElementById("left").textContent=Math.max(0,target-sum);
-
 document.getElementById("setlist").innerHTML=currentSets.length?
 currentSets.map((n,i)=>`<div class="row"><span>Подход ${i+1}</span><b>${n} раз</b></div>`).join("")
 :"Подходы пока не добавлены";
-
 document.getElementById("target").textContent="Цель: "+target+" повторений";
 document.getElementById("addButton").disabled=sum>=target||secondsLeft>0;
 }
@@ -321,13 +309,10 @@ paused=false;
 
 function tick(){
 if(paused)return;
-
 secondsLeft=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));
-
 document.getElementById("timer").textContent=
 String(Math.floor(secondsLeft/60)).padStart(2,"0")+":"+
 String(secondsLeft%60).padStart(2,"0");
-
 if(secondsLeft<=0){
 stopTimer();
 document.getElementById("rest").style.display="none";
@@ -337,7 +322,6 @@ updateTraining();
 
 function pauseTimer(){
 if(!timerInterval&&!paused)return;
-
 if(!paused){
 secondsLeft=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));
 paused=true;
@@ -360,9 +344,9 @@ document.getElementById("rest").style.display="none";
 updateTraining();
 }
 
+
 function finishWorkout(cancel,auto=false){
 if(cancel&&!auto&&!confirm("Отменить эту тренировку?"))return;
-
 stopTimer();
 document.getElementById("rest").style.display="none";
 
@@ -421,7 +405,6 @@ document.getElementById("nextgoal").textContent=
 data.level<12?"Следующая цель: "+goals[data.level+1]:"Максимальный уровень достигнут";
 
 document.getElementById("rule").textContent="Для повышения: максимум "+li.limit+" подходов";
-
 document.getElementById("total").textContent=data.total;
 document.getElementById("grandTotal").textContent=data.total;
 document.getElementById("workouts").textContent=ws.length;
@@ -432,12 +415,10 @@ document.getElementById("record").textContent=allSets.length?Math.max(...allSets
 document.getElementById("best").textContent=ws.length?Math.max(...ws.map(w=>w.total||0)):0;
 
 const now=new Date();
-
 const month=ws.filter(w=>{
 const d=new Date(w.date);
 return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
 });
-
 const year=ws.filter(w=>new Date(w.date).getFullYear()===now.getFullYear());
 
 document.getElementById("monthTotal").textContent=month.reduce((s,w)=>s+w.total,0);
@@ -469,7 +450,6 @@ document.getElementById("rewardList").innerHTML=data.rewards.map((r,i)=>
 ).join("")||"<p>Пока наград нет.</p>";
 
 const milestones=[1000,5000,10000,25000,50000];
-
 document.getElementById("milestones").innerHTML=milestones.map(n=>
 `<div class="item">${data.total>=n?"🏆":"🔒"} ${n.toLocaleString("ru-RU")} подтягиваний ${data.total>=n?"— достигнуто":""}</div>`
 ).join("");
@@ -488,7 +468,6 @@ document.getElementById("achievements").innerHTML=achievements.map(a=>
 ).join("");
 
 const select=document.getElementById("chartTarget");
-
 if(!select.options.length){
 goals.forEach(g=>{
 const option=document.createElement("option");
@@ -565,10 +544,12 @@ URL.revokeObjectURL(url);
 
 function importBackup(){
 const file=document.getElementById("backupFile").files[0];
-if(!file){alert("Сначала выбери файл резервной копии.");return;}
+if(!file){
+alert("Сначала выбери файл резервной копии.");
+return;
+}
 
 const reader=new FileReader();
-
 reader.onload=()=>{
 try{
 const obj=JSON.parse(reader.result);
@@ -588,7 +569,6 @@ alert("Данные восстановлены.");
 alert("Не удалось прочитать резервную копию.");
 }
 };
-
 reader.readAsText(file);
 }
 
