@@ -1,0 +1,549 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101510">
+<title>Подтягивания</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101510;color:#f5f7f5;font:15px Arial,sans-serif}
+header{padding:22px 18px;background:linear-gradient(140deg,#293b2d,#101510)}
+h1{font-size:25px;margin:0}
+h2{font-size:20px;margin:5px 0 14px}
+p{color:#a0ada2}
+main{max-width:650px;margin:auto;padding:14px 14px 100px}
+.card{background:#1b231d;border:1px solid #354137;border-radius:17px;padding:16px;margin-bottom:13px}
+.hero{background:linear-gradient(140deg,#293d2d,#172019)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#273229;padding:13px;border-radius:13px}
+.stat b{font-size:25px;display:block}
+.big{font-size:43px;font-weight:bold;color:#63e77c;margin:8px 0}
+.gold{color:#f3c62e}
+small{color:#a0ada2}
+button{border:0;border-radius:12px;padding:13px 15px;background:#63e77c;color:#102015;font-weight:bold;font-size:14px}
+.secondary{background:#273229;color:white;border:1px solid #354137}
+input{width:100%;padding:14px;border-radius:11px;border:1px solid #354137;background:#101612;color:white;font-size:18px;margin:8px 0}
+.full{width:100%}
+.progress{height:9px;background:#3a453c;border-radius:20px;overflow:hidden;margin:9px 0}
+.progress span{display:block;height:100%;background:#63e77c}
+nav{position:fixed;bottom:0;left:0;right:0;background:#171e19;border-top:1px solid #354137;display:flex;justify-content:space-around;padding:9px 2px 20px}
+nav button{background:none;color:#a0ada2;padding:8px 2px;font-size:11px;flex:1}
+nav button.active{color:#63e77c}
+.page{display:none}.page.active{display:block}
+.item{padding:12px 0;border-bottom:1px solid #354137}
+.timer{text-align:center;font-size:48px;color:#63e77c;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<div class="row">
+<div><h1>ПОДТЯГИВАНИЯ</h1><p>Твой путь к сильной версии себя</p></div>
+<span class="gold">★</span>
+</div>
+</header>
+<main>
+<section id="home" class="page active">
+<div class="card hero">
+<div class="row"><small>Текущая лига</small><b class="gold" id="league">🥉 Бронза</b></div>
+<div class="big" id="goal">30</div>
+<b>Подтягиваний — цель уровня</b>
+<div class="progress"><span id="levelbar" style="width:0%"></span></div>
+<p id="nextgoal">Следующая цель: 40</p>
+<p id="rule">Для повышения: максимум 4 подхода</p>
+<button class="full" onclick="show('training')">НАЧАТЬ ТРЕНИРОВКУ</button>
+</div>
+<div class="grid">
+<div class="stat"><b id="total">0</b><small>Всего подтягиваний</small></div>
+<div class="stat"><b id="workouts">0</b><small>Тренировок</small></div>
+<div class="stat"><b id="record">0</b><small>Рекорд за подход</small></div>
+<div class="stat"><b id="best">—</b><small>Лучший результат</small></div>
+</div>
+<div class="card"><h2>Мой прогресс</h2><p id="message">Начни первую тренировку!</p></div>
+</section>
+
+<section id="training" class="page">
+<div class="card">
+<h2>Тренировка</h2>
+<p id="target">Цель: 30 повторений</p>
+<label>Повторения в подходе</label>
+<input id="reps" type="number" min="1" max="200" inputmode="numeric" placeholder="Например, 8">
+<button class="full" onclick="addSet()">＋ ДОБАВИТЬ ПОДХОД</button>
+<div class="row"><p>Выполнено</p><b id="done">0 / 30</b></div>
+<div class="progress"><span id="bar" style="width:0%"></span></div>
+<div class="grid">
+<div class="stat"><b id="sets">0</b><small>Подходов</small></div>
+<div class="stat"><b id="left">30</b><small>Осталось</small></div>
+</div>
+<div id="setlist"></div>
+<div id="rest" style="display:none;text-align:center;margin-top:15px">
+<hr><p>ОТДЫХ</p><div class="timer" id="timer">01:45</div>
+<button class="secondary" onclick="pauseTimer()">Пауза</button>
+<button class="secondary" onclick="skipTimer()">Пропустить</button>
+</div>
+<button class="full secondary" style="margin-top:15px" onclick="finish(false)">Завершить тренировку</button>
+</div>
+</section>
+
+<section id="leagues" class="page">
+<div class="card"><h2>Лиги</h2><div id="leagueList"></div></div>
+</section>
+
+<section id="volume" class="page">
+<div class="card hero">
+<small>ПОДТЯГИВАНИЙ ЗА ВСЁ ВРЕМЯ</small>
+<div class="big" id="grandTotal">0</div>
+<p>Твой общий результат</p>
+</div>
+<div class="grid">
+<div class="stat"><b id="monthTotal">0</b><small>За этот месяц</small></div>
+<div class="stat"><b id="yearTotal">0</b><small>За этот год</small></div>
+<div class="stat"><b id="volumeRecord">0</b><small>Рекорд за подход</small></div>
+<div class="stat"><b id="sessions">0</b><small>Всего тренировок</small></div>
+</div>
+<div class="card"><h2>Большие цели</h2><div id="milestones"></div></div>
+<div class="card"><h2>Общий прогресс</h2><div id="volumeChart"></div></div>
+</section>
+
+<section id="rewards" class="page">
+<div class="card"><h2>Мои реальные награды</h2><p>Назначай себе подарки за достижения.</p>
+<button class="full" onclick="addReward()">＋ Добавить награду</button>
+<div id="rewardList"></div>
+</div>
+<div class="card"><h2>Достижения</h2><div id="achievements"></div></div>
+</section>
+
+<section id="archive" class="page">
+<div class="card"><h2>Архив тренировок</h2><div id="history"></div></div>
+</section>
+</main>
+<nav>
+<button class="active" onclick="show('home',this)">⌂<br>Главная</button>
+<button onclick="show('training',this)">＋<br>Тренировка</button>
+<button onclick="show('leagues',this)">♛<br>Лиги</button>
+<button onclick="show('volume',this)">▥<br>Объём</button>
+<button onclick="show('rewards',this)">★<br>Награды</button>
+<button onclick="show('archive',this)">▤<br>Архив</button>
+</nav>
+</body>
+  </html>
+   
+</div>
+</div>
+
+<div class="card">
+<div class="row">
+<div><div class="label">Всего подтягиваний</div><div class="big green" id="total">0</div></div>
+<div><div class="label">Тренировок</div><div class="big" id="workouts">0</div></div>
+</div>
+<div class="row">
+<div><div class="label">Рекорд за подход</div><div class="big" id="record">0</div></div>
+<div><div class="label">Лучший результат</div><div class="big" id="best">0</div></div>
+</div>
+</div>
+
+<div class="card">
+<h3>Текущая цель</h3>
+<div class="big green" id="message">Начни свой путь!</div>
+<button onclick="show('training')" style="width:100%">Начать тренировку</button>
+</div>
+</section>
+
+<section id="training" class="page">
+<h2>Тренировка</h2>
+<div class="card">
+<div class="label">ТВОЯ ЦЕЛЬ НА СЕГОДНЯ</div>
+<div class="big green"><span id="target">30</span> повторений</div>
+<div class="muted">Выполнено: <span id="done">0</span></div>
+<div class="progress"><div id="bar"></div></div>
+<label class="label">Количество повторений в подходе</label>
+<input id="reps" type="number" min="1" placeholder="Например, 8">
+<button onclick="addSet()" style="width:100%">Добавить подход</button>
+<div id="sets" class="item">Подходы пока не добавлены</div>
+<div id="rest" style="display:none">
+<div class="center label">ОТДЫХ</div>
+<div id="timer">01:45</div>
+<div class="row">
+<button class="secondary" onclick="pauseTimer()">Пауза</button>
+<button class="secondary" onclick="skipTimer()">Пропустить</button>
+</div>
+</div>
+<div class="muted center" id="setlist"></div>
+<div class="row" style="margin-top:14px">
+<button class="secondary" onclick="finish(false)">Завершить</button>
+<button class="danger" onclick="finish(true)">Отменить</button>
+</div>
+</div>
+</section>
+
+<section id="leagues" class="page">
+<h2>Лиги и уровни</h2>
+<div class="card">
+<div class="big gold" id="rule">Бронза</div>
+<div class="muted">Чем меньше подходов требуется для выполнения цели, тем выше твоя лига.</div>
+</div>
+<div class="card" id="leagueList"></div>
+</section>
+
+<section id="volume" class="page">
+<h2>Общий объём</h2>
+<div class="card">
+<div class="label">ЗА ВСЁ ВРЕМЯ</div>
+<div class="big green" id="grandTotal">0</div>
+<div class="row">
+<div><div class="label">За месяц</div><div class="big" id="monthTotal">0</div></div>
+<div><div class="label">За год</div><div class="big" id="yearTotal">0</div></div>
+</div>
+<div class="item">Рекорд за тренировку: <b id="volumeRecord">0</b></div>
+<div class="item">Всего тренировок: <b id="sessions">0</b></div>
+</div>
+<div class="card">
+<h3>График по объёму</h3>
+<select id="chartTarget" onchange="drawChart()">
+<option value="30">30 повторений</option>
+<option value="40">40 повторений</option>
+<option value="50">50 повторений</option>
+<option value="60">60 повторений</option>
+<option value="70">70 повторений</option>
+<option value="80">80 повторений</option>
+<option value="90">90 повторений</option>
+<option value="100">100 повторений</option>
+<option value="110">110 повторений</option>
+<option value="120">120 повторений</option>
+<option value="130">130 повторений</option>
+<option value="140">140 повторений</option>
+<option value="150">150 повторений</option>
+</select>
+<div id="volumeChart" class="muted">График появится после тренировок.</div>
+</div>
+<div class="card">
+<h3>Большие достижения</h3>
+<div id="milestones"></div>
+</div>
+</section>
+
+<section id="rewards" class="page">
+<h2>Награды</h2>
+<div class="card">
+<h3>Твои личные награды</h3>
+<div id="rewardList"></div>
+<button onclick="addReward()" style="width:100%;margin-top:12px">+ Добавить награду</button>
+</div>
+<div class="card">
+<h3>Достижения</h3>
+<div id="achievements"></div>
+</div>
+</section>
+
+<section id="archive" class="page">
+<h2>История тренировок</h2>
+<div id="history" class="card">Тренировок пока нет.</div>
+</section>
+
+</main>
+
+<nav>
+<button class="active" onclick="show('home',this)">Главная</button>
+<button onclick="show('training',this)">Тренировка</button>
+<button onclick="show('leagues',this)">Лиги</button>
+<button onclick="show('volume',this)">Объём</button>
+<button onclick="show('rewards',this)">Награды</button>
+<button onclick="show('archive',this)">Архив</button>
+</nav>
+
+<script>
+const goals = [30,40,50,60,70,80,90,100,110,120,130,140,150];
+
+const leagues = [
+  {name:"Бронза",limit:4,from:30,to:50},
+  {name:"Серебро",limit:5,from:60,to:80},
+  {name:"Золото",limit:6,from:90,to:110},
+  {name:"Платина",limit:7,from:120,to:140},
+  {name:"Алмаз",limit:7,from:150,to:150}
+];
+
+let data = JSON.parse(localStorage.getItem("pullupData") || "null") || {
+  level:0,
+  total:0,
+  workouts:[],
+  rewards:[]
+};
+
+let currentSets = [];
+let timerInterval = null;
+let secondsLeft = 105;
+let timerEnd = null;
+let paused = false;
+
+function save(){
+  localStorage.setItem("pullupData",JSON.stringify(data));
+}
+
+function leagueIndex(){
+  return Math.min(4,Math.floor(data.level/3));
+}
+
+function show(id,button){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  if(button) button.classList.add("active");
+  else {
+    document.querySelectorAll("nav button").forEach(b=>{
+      if(b.getAttribute("onclick")?.includes(id)) b.classList.add("active");
+    });
+  }
+  render();
+}
+
+function addSet(){
+  const input=document.getElementById("reps");
+  const n=Number(input.value);
+  if(!Number.isInteger(n)||n<1){
+    alert("Введи количество повторений.");
+    return;
+  }
+  if(currentSets.reduce((a,b)=>a+b,0)>=goals[data.level]){
+    return;
+  }
+  currentSets.push(n);
+  input.value="";
+  updateTraining();
+
+  if(currentSets.reduce((a,b)=>a+b,0)>=goals[data.level]){
+    clearInterval(timerInterval);
+    document.getElementById("rest").style.display="none";
+    finish(false);
+  } else {
+    startTimer();
+  }
+}
+
+function updateTraining(){
+  const sum=currentSets.reduce((a,b)=>a+b,0);
+  document.getElementById("done").textContent=sum;
+  document.getElementById("bar").style.width=
+    Math.min(100,sum/goals[data.level]*100)+"%";
+  document.getElementById("sets").innerHTML=
+    currentSets.map((n,i)=>`Подход ${i+1}: <b>${n}</b>`).join("<br>") || "Подходы пока не добавлены";
+  document.getElementById("setlist").textContent=
+    "Подходов: "+currentSets.length;
+}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  secondsLeft=105;
+  paused=false;
+  timerEnd=Date.now()+secondsLeft*1000;
+  document.getElementById("rest").style.display="block";
+  timerInterval=setInterval(tick,250);
+  tick();
+}
+
+function tick(){
+  if(paused)return;
+  secondsLeft=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));
+  const m=String(Math.floor(secondsLeft/60)).padStart(2,"0");
+  const s=String(secondsLeft%60).padStart(2,"0");
+  document.getElementById("timer").textContent=m+":"+s;
+  if(secondsLeft<=0){
+    clearInterval(timerInterval);
+    document.getElementById("rest").style.display="none";
+  }
+}
+
+function pauseTimer(){
+  if(!paused){
+    secondsLeft=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));
+    paused=true;
+    clearInterval(timerInterval);
+    document.querySelector("#rest button").textContent="Продолжить";
+  }else{
+    paused=false;
+    timerEnd=Date.now()+secondsLeft*1000;
+    document.querySelector("#rest button").textContent="Пауза";
+    timerInterval=setInterval(tick,250);
+  }
+  tick();
+}
+
+function skipTimer(){
+  clearInterval(timerInterval);
+  document.getElementById("rest").style.display="none";
+}
+
+function finish(cancel){
+  clearInterval(timerInterval);
+  document.getElementById("rest").style.display="none";
+
+  if(cancel){
+    if(!confirm("Отменить эту тренировку?"))return;
+    currentSets=[];
+    updateTraining();
+    show("home");
+    return;
+  }
+
+  if(!currentSets.length){
+    alert("Сначала добавь хотя бы один подход.");
+    return;
+  }
+
+  const sum=currentSets.reduce((a,b)=>a+b,0);
+  const target=goals[data.level];
+  const completed=sum>=target;
+  const limit=leagues[leagueIndex()].limit;
+
+  data.workouts.push({
+    date:new Date().toISOString(),
+    target,
+    sets:[...currentSets],
+    total:sum,
+    completed,
+    promoted:completed&&currentSets.length<=limit
+  });
+
+  data.total+=sum;
+
+  if(completed&&currentSets.length<=limit&&data.level<goals.length-1){
+    data.level++;
+    alert("Отлично! Новый уровень: "+goals[data.level]);
+  }else if(completed){
+    alert("Цель выполнена! Для повышения уровня попробуй сократить количество подходов.");
+  }else{
+    alert("Тренировка сохранена. Продолжай!");
+  }
+
+  currentSets=[];
+  updateTraining();
+  save();
+  show("home");
+}
+
+function render(){
+  const goal=goals[data.level];
+  const li=leagues[leagueIndex()];
+  const workouts=data.workouts;
+
+  document.getElementById("league").textContent=li.name;
+  document.getElementById("goal").textContent=goal;
+  document.getElementById("target").textContent=goal;
+  document.getElementById("levelbar").style.width=
+    ((data.level+1)/goals.length*100)+"%";
+  document.getElementById("nextgoal").textContent=
+    data.level<12?"Следующая цель: "+goals[data.level+1]:"Максимальный уровень достигнут";
+  document.getElementById("rule").textContent=
+    li.name+" — до "+li.limit+" подходов для повышения";
+
+  document.getElementById("total").textContent=data.total;
+  document.getElementById("grandTotal").textContent=data.total;
+  document.getElementById("workouts").textContent=workouts.length;
+  document.getElementById("sessions").textContent=workouts.length;
+
+  const allSets=workouts.flatMap(w=>w.sets);
+  document.getElementById("record").textContent=
+    allSets.length?Math.max(...allSets):0;
+
+  document.getElementById("best").textContent=
+    workouts.length?Math.max(...workouts.map(w=>w.total)):0;
+
+  const now=new Date();
+  const month=workouts.filter(w=>{
+    const d=new Date(w.date);
+    return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+  });
+  const year=workouts.filter(w=>new Date(w.date).getFullYear()===now.getFullYear());
+
+  document.getElementById("monthTotal").textContent=
+    month.reduce((s,w)=>s+w.total,0);
+  document.getElementById("yearTotal").textContent=
+    year.reduce((s,w)=>s+w.total,0);
+  document.getElementById("volumeRecord").textContent=
+    workouts.length?Math.max(...workouts.map(w=>w.total)):0;
+
+  document.getElementById("message").textContent=
+    data.level===12?"Алмазная лига достигнута!":"Следующая цель — "+goal+" повторений";
+
+  document.getElementById("leagueList").innerHTML=leagues.map((l,i)=>
+    `<div class="item"><b>${l.name}</b> — ${l.from}–${l.to} повторений
+    <div class="muted">Лимит для повышения: ${l.limit} подходов</div></div>`
+  ).join("");
+
+  document.getElementById("history").innerHTML=
+    workouts.length?workouts.slice().reverse().map((w,i)=>
+      `<div class="item">
+      <b>${new Date(w.date).toLocaleDateString("ru-RU")}</b>
+      <div>${w.total} повторений · ${w.sets.length} подходов</div>
+      <div class="muted">Цель: ${w.target} · ${w.promoted?"Уровень повышен":w.completed?"Цель выполнена":"Частичная тренировка"}</div>
+      <div class="muted">Подходы: ${w.sets.join(" + ")}</div>
+      <button class="danger" onclick="deleteWorkout(${workouts.length-1-i})">Удалить</button>
+      </div>`
+    ).join(""):"Тренировок пока нет.";
+
+  document.getElementById("rewardList").innerHTML=
+    data.rewards.map((r,i)=>`
+    <div class="item">
+    <label><input type="checkbox" ${r.done?"checked":""}
+    onchange="toggleReward(${i})" style="width:auto"> ${r.name}</label>
+    </div>`).join("")||"Пока наград нет.";
+
+  const milestones=[1000,5000,10000,25000,50000];
+  document.getElementById("milestones").innerHTML=milestones.map(n=>
+    `<div class="item">${data.total>=n?"🏆":"🔒"} ${n.toLocaleString("ru-RU")} подтягиваний</div>`
+  ).join("");
+
+  document.getElementById("achievements").innerHTML=`
+    <div class="item">Тренировок: ${workouts.length}/10</div>
+    <div class="item">Общий объём: ${data.total}</div>
+    <div class="item">Лига: ${li.name}</div>`;
+  drawChart();
+}
+
+function addReward(){
+  const name=prompt("Какую награду ты хочешь получить?");
+  if(!name||!name.trim())return;
+  data.rewards.push({name:name.trim(),done:false});
+  save();
+  render();
+}
+
+function toggleReward(i){
+  data.rewards[i].done=!data.rewards[i].done;
+  save();
+  render();
+}
+
+function deleteWorkout(i){
+  if(!confirm("Удалить эту тренировку из истории?"))return;
+  data.total-=data.workouts[i].total;
+  data.workouts.splice(i,1);
+  save();
+  render();
+}
+
+function drawChart(){
+  const target=Number(document.getElementById("chartTarget").value);
+  const list=data.workouts.filter(w=>w.target===target);
+  const el=document.getElementById("volumeChart");
+  if(!list.length){
+    el.textContent="Пока нет тренировок на этот объём.";
+    return;
+  }
+  el.innerHTML=list.map((w,i)=>
+    `<div class="item">
+    ${new Date(w.date).toLocaleDateString("ru-RU")} —
+    <b>${w.sets.length} подходов</b>
+    <div class="progress"><div style="width:${Math.max(5,100-w.sets.length*8)}%"></div></div>
+    </div>`
+  ).join("");
+}
+
+render();
+</script>
+</body>
+</html>
+
+</body>
+</html>
